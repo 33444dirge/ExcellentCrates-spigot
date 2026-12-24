@@ -1,0 +1,40 @@
+package su.nightexpress.excellentcrates.integration.packetevents;
+
+import org.jspecify.annotations.NullMarked;
+
+import su.nightexpress.engine.bootstrap.ModuleBridge;
+import su.nightexpress.engine.service.ServiceRegistry;
+import su.nightexpress.engine.bootstrap.EngineServices;
+import su.nightexpress.engine.locale.LocaleConsumer;
+import su.nightexpress.engine1.backend.BuiltBackend;
+import su.nightexpress.engine1.backend.ModuleBackend;
+import su.nightexpress.engine1.ui.CoreUIService;
+import su.nightexpress.excellentcrates.api.CoreServices;
+import su.nightexpress.excellentcrates.api.crate.hologram.HologramProvider;
+import su.nightexpress.excellentcrates.integration.packetevents.lang.PacketHologramLang;
+import su.nightexpress.excellentcrates.integration.packetevents.settings.PacketHologramSettingsCodec;
+import su.nightexpress.excellentcrates.integration.packetevents.ui.PacketHologramUIKeys;
+import su.nightexpress.excellentcrates.integration.packetevents.ui.dialog.PacketHologramSettingsDialog;
+
+@NullMarked
+public final class PacketHologramBackend implements ModuleBackend<HologramProvider<?>> {
+
+    @Override
+    public BuiltBackend<HologramProvider<?>> bootstrap(ServiceRegistry services, ModuleBridge bridge) {
+
+        CoreUIService coreUI = services.require(CoreServices.UI);
+        LocaleConsumer localeConsumer = services.require(EngineServices.LOCALE_CONSUMER);
+
+        localeConsumer.consume(PacketHologramLang.ROOT);
+
+        coreUI.registerDialog(PacketHologramUIKeys.DIALOG_HOLOGRAM_SETTINGS, new PacketHologramSettingsDialog());
+
+        PacketHologramRenderer handler = new PacketHologramRenderer();
+        PacketHologramEditor editor = new PacketHologramEditor(coreUI);
+        PacketHologramSettingsCodec codec = new PacketHologramSettingsCodec();
+        PacketHologramProvider provider = new PacketHologramProvider(handler, editor, codec);
+
+        return BuiltBackend.of(provider);
+    }
+
+}

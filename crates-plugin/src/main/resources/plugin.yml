@@ -1,0 +1,10 @@
+main: su.nightexpress.excellentcrates.ExcellentCratesPlugin
+version: '${version}'
+name: ExcellentCrates
+author: NightExpress
+desciption: A modern, feature-rich, modular crate & lootbox plugin with an intuitive in-game GUI editor.
+depend: [ nightcore ]
+softdepend:
+  - PlaceholderAPI
+  - packetevents
+api-version: 1.21
