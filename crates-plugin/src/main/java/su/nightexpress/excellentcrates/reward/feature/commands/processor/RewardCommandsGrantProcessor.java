@@ -3,6 +3,7 @@ package su.nightexpress.excellentcrates.reward.feature.commands.processor;
 import java.util.List;
 
 import org.bukkit.Bukkit;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NullMarked;
 
@@ -19,6 +20,18 @@ import su.nightexpress.nightcore.util.placeholder.PlaceholderContext;
 
 @NullMarked
 public class RewardCommandsGrantProcessor implements RewardGrantProcessor {
+
+    private final Plugin plugin;
+
+    public RewardCommandsGrantProcessor(Plugin plugin) {
+        this.plugin = plugin;
+    }
+
+    private void dispatch(String command) {
+        Runnable action = () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+        if (Bukkit.isGlobalTickThread()) action.run();
+        else Bukkit.getGlobalRegionScheduler().execute(this.plugin, action);
+    }
 
     @Override
     public void execute(Player player, Crate crate, Reward reward, PlaceholderContext placeholders) {
@@ -58,7 +71,7 @@ public class RewardCommandsGrantProcessor implements RewardGrantProcessor {
     private void executeBundle(RewardCommandPool bundle, PlaceholderContext placeholders) {
         bundle.getCommands().forEach(command -> {
             String processedCommand = placeholders.apply(command);
-            Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(), processedCommand);
+            this.dispatch(processedCommand);
         });
     }
 }

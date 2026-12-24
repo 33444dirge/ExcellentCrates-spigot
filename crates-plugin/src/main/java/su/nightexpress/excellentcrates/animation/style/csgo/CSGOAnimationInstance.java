@@ -155,6 +155,7 @@ public class CSGOAnimationInstance extends BaseAnimationInstance {
                 ent.setItemStack(itemStack);
                 ent.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.GUI);
                 ent.setBillboard(ItemDisplay.Billboard.CENTER);
+                ent.setPersistent(false);
                 ent.setInterpolationDelay(0);
                 ent.setInterpolationDuration(1);
             });
@@ -166,6 +167,7 @@ public class CSGOAnimationInstance extends BaseAnimationInstance {
                 ent.setAlignment(TextDisplay.TextAlignment.CENTER);
                 //ent.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
                 ent.setSeeThrough(false);
+                ent.setPersistent(false);
                 ent.setInterpolationDelay(0);
                 ent.setInterpolationDuration(1);
             });
@@ -228,8 +230,8 @@ public class CSGOAnimationInstance extends BaseAnimationInstance {
     private record RouletteNode(ItemDisplay item, TextDisplay text) {
 
         public void remove() {
-            if (item != null) item.remove();
-            if (text != null) text.remove();
+            if (item != null) removeDisplay(item);
+            if (text != null) removeDisplay(text);
         }
     }
 }

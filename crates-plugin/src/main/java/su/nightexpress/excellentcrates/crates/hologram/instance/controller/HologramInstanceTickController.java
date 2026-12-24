@@ -1,7 +1,5 @@
 package su.nightexpress.excellentcrates.crates.hologram.instance.controller;
 
-import java.util.Collection;
-
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NullMarked;
 
@@ -18,6 +16,7 @@ public class HologramInstanceTickController extends BaseTaskController {
 
     private final ReadOnlySettings<HologramModuleSettings> settings;
     private final HologramVisibilityCalculator             visibilityCalculator;
+    private volatile long generation;
     private final HologramInstanceManager                  instanceManager;
 
     public HologramInstanceTickController(CratesPlugin plugin,
@@ -38,6 +37,7 @@ public class HologramInstanceTickController extends BaseTaskController {
 
     @Override
     protected void onControllerShutdown() {
+        this.generation++;
 
     }
 
@@ -48,18 +48,16 @@ public class HologramInstanceTickController extends BaseTaskController {
     }
 
     private void tickShowcases() {
-        this.updateVisibility(this.plugin.getServer().getOnlinePlayers());
-
-        this.instanceManager.getActiveInstances().forEach(instance -> instance.tick());
-    }
-
-    private void updateVisibility(Collection<? extends Player> onlinePlayers) {
-        for (Player player : onlinePlayers) {
-            VisibilityDiff diff = this.visibilityCalculator.calculateDiff(player);
-            if (diff.isEmpty()) continue;
-
-            diff.toHide().forEach(instance -> this.instanceManager.unsubscribe(player, instance));
-            diff.toShow().forEach(instance -> this.instanceManager.subscribe(player, instance));
+        long generation = this.generation;
+        for (Player player : this.plugin.getServer().getOnlinePlayers()) {
+            this.scheduler.runTask(player, () -> {
+                if (generation != this.generation || !player.isOnline()) return;
+                VisibilityDiff diff = this.visibilityCalculator.calculateDiff(player);
+                diff.toHide().forEach(instance -> this.instanceManager.unsubscribe(player, instance));
+                this.instanceManager.getPlayerSubscriptions(player.getUniqueId())
+                    .forEach(instance -> instance.tick(player));
+                diff.toShow().forEach(instance -> this.instanceManager.subscribe(player, instance));
+            });
         }
     }
 }

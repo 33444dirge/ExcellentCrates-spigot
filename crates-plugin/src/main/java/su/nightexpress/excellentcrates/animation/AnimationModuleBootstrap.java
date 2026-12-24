@@ -73,7 +73,7 @@ public class AnimationModuleBootstrap extends BaseModuleBootstrap {
         // -------------------------------
 
         AnimationSessionManager sessionManager = new AnimationSessionManager();
-        AnimationSessionService sessionService = new AnimationSessionService(sessionManager);
+        AnimationSessionService sessionService = new AnimationSessionService(plugin, sessionManager);
         AnimationSessionController sessionController = new AnimationSessionController(plugin, sessionManager);
         AnimationSessionTickController tickController = new AnimationSessionTickController(plugin, sessionManager);
         AnimationSessionAPI sessionAPI = new StandardAnimationSessionAPI(sessionService);

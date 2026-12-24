@@ -23,10 +23,14 @@ public class EffectInstanceService {
         this.activeEffects = new ConcurrentHashMap<>();
     }
 
-    public void tick() {
-        for (EffectInstance instance : this.activeEffects.values()) {
-            instance.tick(this.particleSpawner);
-        }
+    public void tick(su.nightexpress.nightcore.bridge.scheduler.AdaptedScheduler scheduler) {
+        this.activeEffects.forEach((position, instance) -> {
+            var world = org.bukkit.Bukkit.getWorld(position.worldKey().bukkit());
+            if (world == null || !position.position().toChunkPos().isLoaded(world)) return;
+            scheduler.runTask(position.position().toLocation(world), () -> {
+                if (this.activeEffects.get(position) == instance) instance.tick(this.particleSpawner);
+            });
+        });
     }
 
     public void registerInstance(CratePosition position, EffectInstance instance) {

@@ -2,6 +2,7 @@ package su.nightexpress.excellentcrates.animation;
 
 import java.util.List;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
@@ -86,7 +87,7 @@ public class AnimationPlayService {
                 direction = BlockFace.SELF;
             }
 
-            Location nextLocation = targetLocation.getBlock().getRelative(direction).getLocation().clone();
+            Location nextLocation = targetLocation.clone().add(direction.getModX(), direction.getModY(), direction.getModZ());
             location = LocationUtil.setCenter2D(nextLocation);
             location.setY(eyeHeight);
         }
@@ -111,6 +112,13 @@ public class AnimationPlayService {
     }
 
     private ActionResult playSequential(AnimationChainRequest request, int currentIndex) {
+        // Finish once instead of spawning the next display after teleport or logout.
+        if (!request.player().isOnline() || request.player().getWorld() != request.location().getWorld()
+            || !Bukkit.isOwnedByCurrentRegion(request.location())) {
+            request.finalComplete().run();
+            return ActionResult.ok();
+        }
+
         // All rewards have been played
         if (currentIndex >= request.targetRewards().size()) {
             request.finalComplete().run();

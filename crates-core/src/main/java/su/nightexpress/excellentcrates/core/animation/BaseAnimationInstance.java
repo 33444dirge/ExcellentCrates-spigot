@@ -2,7 +2,10 @@ package su.nightexpress.excellentcrates.core.animation;
 
 import java.util.List;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.Entity;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NullMarked;
 
@@ -25,7 +28,7 @@ public abstract class BaseAnimationInstance implements AnimationInstance {
 
     protected final Runnable onComplete;
 
-    private boolean running;
+    private volatile boolean running;
 
     public BaseAnimationInstance(AnimationContext context, Runnable onComplete) {
         this.player = context.player();
@@ -36,6 +39,17 @@ public abstract class BaseAnimationInstance implements AnimationInstance {
         this.rewardPreview = context.rewardPreview();
 
         this.onComplete = onComplete;
+    }
+
+    protected static void removeDisplay(Entity display) {
+        if (Bukkit.isOwnedByCurrentRegion(display)) {
+            display.remove();
+            return;
+        }
+        var plugin = JavaPlugin.getProvidingPlugin(BaseAnimationInstance.class);
+        if (plugin.isEnabled()) {
+            display.getScheduler().run(plugin, task -> display.remove(), null);
+        }
     }
 
     public void complete() {
@@ -55,10 +69,15 @@ public abstract class BaseAnimationInstance implements AnimationInstance {
     }
 
     @Override
-    public void stop() {
+    public synchronized void stop() {
+        if (!this.running) return;
         this.running = false;
-        this.onStop();
-        this.complete();
+        try {
+            this.onStop();
+        }
+        finally {
+            this.complete();
+        }
     }
 
     @Override

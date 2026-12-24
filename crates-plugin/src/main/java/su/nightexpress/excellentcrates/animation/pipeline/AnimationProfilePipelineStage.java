@@ -38,13 +38,6 @@ public class AnimationProfilePipelineStage implements PipelineStage {
 
     @Override
     public void intercept(Player player, Crate crate, PipelineContext context, PipelineChain chain) {
-        ActionResult sessionCheck = this.sessionService.checkActiveSession(player);
-        if (!sessionCheck.success()) {
-            sessionCheck.handleFeedback((locale, ctx) -> this.dispatcher.sendBase(player, crate, locale, ctx));
-            chain.abort();
-            return;
-        }
-
         // Check if the crate should be opened quickly without animation.
         boolean fastOpen = context.hasComponent(PipelineComponentKeys.FAST_OPEN);
         if (fastOpen) {
@@ -63,6 +56,13 @@ public class AnimationProfilePipelineStage implements PipelineStage {
         if (config == null) {
             LOGGER.warn("No animation profile found for key '{}' in crate '{}'", profileKey, crate.id());
             chain.proceed(player, context);
+            return;
+        }
+
+        ActionResult sessionCheck = this.sessionService.checkActiveSession(player);
+        if (!sessionCheck.success()) {
+            sessionCheck.handleFeedback((locale, ctx) -> this.dispatcher.sendBase(player, crate, locale, ctx));
+            chain.abort();
             return;
         }
 

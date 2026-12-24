@@ -28,21 +28,7 @@ public class AnimationSessionTickController extends BaseTaskController {
 
     @Override
     protected void onControllerStart() {
-        this.runInstanceTickTask();
-    }
-
-    private void runInstanceTickTask() {
-        this.scheduler.runTaskTimer(this::tickSessions, 0, 1L);
-    }
-
-    private void tickSessions() {
-        this.sessionManager.purgeStoppedSessions();
-
-        for (AnimationInstance session : this.sessionManager.getSessions()) {
-            if (!session.tick()) {
-                session.stop();
-            }
-        }
+        // Each session owns its repeating player task.
     }
 
     private void stopAllSessions() {

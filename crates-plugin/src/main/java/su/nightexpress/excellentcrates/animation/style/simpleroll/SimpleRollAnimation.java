@@ -1,5 +1,6 @@
 package su.nightexpress.excellentcrates.animation.style.simpleroll;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.World;
@@ -45,12 +46,13 @@ public class SimpleRollAnimation extends BaseAnimationInstance {
     @Override
     public void onStop() {
         if (this.rewardDisplay != null) {
-            this.rewardDisplay.remove();
+            removeDisplay(this.rewardDisplay);
         }
     }
 
     @Override
     public boolean onTick() {
+        if (!Bukkit.isOwnedByCurrentRegion(this.rewardDisplay)) return false;
         if (this.rollsLeft <= 0 && this.finishTicks <= 0) {
             return false;
         }

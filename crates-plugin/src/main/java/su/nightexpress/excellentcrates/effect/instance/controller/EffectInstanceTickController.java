@@ -28,10 +28,10 @@ public class EffectInstanceTickController extends BaseTaskController {
 
     @Override
     protected void onControllerStart() {
-        this.scheduler.runTaskTimer(this::run, 0L, 1L);
+        this.addTask(scheduler -> scheduler.runTaskTimer(this::run, 0L, 1L));
     }
 
     private void run() {
-        this.instanceService.tick();
+        this.instanceService.tick(this.scheduler);
     }
 }

@@ -5,7 +5,7 @@ import org.jspecify.annotations.NullMarked;
 import su.nightexpress.engine.component.BaseModuleBootstrap;
 import su.nightexpress.engine.component.ComponentBundle;
 import su.nightexpress.engine.component.DatabaseClient;
-import su.nightexpress.engine.id.Identifier;
+import su.nightexpress.excellentcrates.api.crate.hologram.HologramBackendIds;
 import su.nightexpress.engine.service.ServiceRegistry;
 import su.nightexpress.engine1.backend.BuiltBackend;
 import su.nightexpress.engine1.ui.CoreUIService;
@@ -230,8 +230,11 @@ public final class CratesModuleBootstrap extends BaseModuleBootstrap {
             // Hologram System Bootstrap
             // -----------------------------------------
 
-            if (configContext.modules.hologramsEnabled()) {
-                Identifier hologramId = new Identifier("packetevents"); // TODO
+            var hologramId = HologramBackendIds.PACKET_EVENTS;
+            if (configContext.modules.hologramsEnabled() && !this.backends.hologram().canResolve(hologramId)) {
+                plugin.getLogger().warning("Holograms disabled: install PacketEvents to enable crate holograms.");
+            }
+            else if (configContext.modules.hologramsEnabled()) {
                 BuiltBackend<HologramProvider<?>> hologramBackend = this.backends.hologram().buildAndDecorate(
                     hologramId, services, bridge
                 );

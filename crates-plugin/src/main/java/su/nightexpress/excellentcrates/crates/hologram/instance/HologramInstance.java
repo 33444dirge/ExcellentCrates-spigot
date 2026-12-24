@@ -46,11 +46,11 @@ public class HologramInstance {
 
     private final Map<UUID, Viewer> viewers = new ConcurrentHashMap<>();
 
-    private @Nullable Integer entityId;
+    private volatile @Nullable Integer entityId;
 
     private static final class Viewer {
 
-        private boolean paused;
+        private volatile boolean paused;
 
         public boolean isPaused() {
             return paused;
@@ -87,7 +87,7 @@ public class HologramInstance {
         return this.viewers.containsKey(player.getUniqueId());
     }
 
-    private int getOrAllocateId(World world) {
+    private synchronized int getOrAllocateId(World world) {
         Integer id = this.entityId;
         if (id == null) {
             id = this.renderer.allocateEntityId(world);
@@ -203,18 +203,11 @@ public class HologramInstance {
         this.renderer.destroyNodes(player, Collections.singletonList(this.entityId));
     }
 
-    public void tick() {
-        if (this.viewers.isEmpty()) return;
-
-        this.viewers.forEach((playerId, viewer) -> {
-            if (viewer.isPaused()) return;
-
-            Player player = Bukkit.getPlayer(playerId);
-            if (player == null) return;
-
-            if (this.entityId != null) {
-                this.updateFor(player, this.renderer, this.entityId);
-            }
-        });
+    public void tick(Player player) {
+        Viewer viewer = this.viewers.get(player.getUniqueId());
+        Integer id = this.entityId;
+        if (viewer != null && !viewer.isPaused() && id != null) {
+            this.updateFor(player, this.renderer, id);
+        }
     }
 }

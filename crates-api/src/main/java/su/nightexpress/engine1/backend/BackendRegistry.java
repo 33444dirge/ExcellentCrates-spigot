@@ -45,6 +45,10 @@ public final class BackendRegistry<H> {
         this.frozen = true;
     }
 
+    public boolean canResolve(Identifier id) {
+        return this.backends.containsKey(id) || this.fallbackId != null;
+    }
+
     public BuiltBackend<H> buildAndDecorate(Identifier desiredId, ServiceRegistry services, ModuleBridge bridge) {
         ModuleBackend<H> backend = this.backends.get(desiredId);
         if (backend == null) {

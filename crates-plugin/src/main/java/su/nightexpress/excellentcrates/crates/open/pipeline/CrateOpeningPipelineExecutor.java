@@ -3,7 +3,7 @@ package su.nightexpress.excellentcrates.crates.open.pipeline;
 import java.util.List;
 
 import org.bukkit.Bukkit;
-import org.bukkit.command.CommandSender;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NullMarked;
 
@@ -19,10 +19,18 @@ import su.nightexpress.nightcore.util.placeholder.PlaceholderContext;
 @NullMarked
 public class CrateOpeningPipelineExecutor implements PipelineExecutor {
 
+    private final Plugin plugin;
     private final CratePlaceholders cratePlaceholders;
 
-    public CrateOpeningPipelineExecutor(CratePlaceholders cratePlaceholders) {
+    public CrateOpeningPipelineExecutor(Plugin plugin, CratePlaceholders cratePlaceholders) {
+        this.plugin = plugin;
         this.cratePlaceholders = cratePlaceholders;
+    }
+
+    private void dispatch(String command) {
+        Runnable action = () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+        if (Bukkit.isGlobalTickThread()) action.run();
+        else Bukkit.getGlobalRegionScheduler().execute(this.plugin, action);
     }
 
     @Override
@@ -38,11 +46,9 @@ public class CrateOpeningPipelineExecutor implements PipelineExecutor {
             .andThen(CommonPlaceholders.forPlaceholderAPI(player))
             .build();
 
-        CommandSender console = Bukkit.getConsoleSender();
-
         for (String command : commands) {
             String parsedCommand = placeholders.apply(command);
-            Bukkit.dispatchCommand(console, parsedCommand);
+            this.dispatch(parsedCommand);
         }
     }
 }

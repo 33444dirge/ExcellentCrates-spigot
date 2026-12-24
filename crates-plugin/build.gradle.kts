@@ -5,10 +5,11 @@ plugins {
 }
 
 repositories {
-
+    mavenCentral()
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation(project(":crates-api"))
     implementation(project(":crates-core"))
     implementation(project(":integration-itemsadder"))
